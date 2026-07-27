@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>أسئلة جريئة للمرتبطين 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#2b0f2f;
+    --bg2:#4a1030;
+    --gold:#f2c14e;
+    --pink:#e84a7f;
+    --card-w: min(88vw, 360px);
+    --card-h: calc(var(--card-w) * 1.4);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    min-height:100%;
+    font-family:'Cairo',sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(232,74,127,.25), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(242,193,78,.18), transparent 40%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    color:#fff;
+    overflow-x:hidden;
+  }
+  .wrap{
+    max-width:900px;
+    margin:0 auto;
+    padding:24px 16px 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:100vh;
+  }
+  header{
+    text-align:center;
+    margin-bottom:10px;
+  }
+  header h1{
+    font-family:'Lalezar',cursive;
+    font-size:clamp(28px,6vw,44px);
+    margin:0;
+    letter-spacing:1px;
+    background:linear-gradient(90deg,#f2c14e,#e84a7f,#f2c14e);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 2px 18px rgba(232,74,127,.35);
+  }
+  header p{
+    margin:6px 0 0;
+    color:#e8c9d8;
+    font-size:14px;
+  }
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:16px 0 8px;
+    max-width:640px;
+  }
+  .chip{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:12.5px;
+    cursor:pointer;
+    border:1.5px solid transparent;
+    background:rgba(255,255,255,.08);
+    user-select:none;
+    transition:.15s;
+  }
+  .chip.off{
+    opacity:.35;
+    filter:grayscale(.6);
+  }
+  .chip .dot{
+    width:10px;height:10px;border-radius:50%;
+    flex:none;
+  }
+
+  .stage{
+    position:relative;
+    width:var(--card-w);
+    height:var(--card-h);
+    margin:22px 0 14px;
+    perspective:1600px;
+  }
+  .deckstack span{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    background:linear-gradient(145deg,#3a1030,#5c1440);
+    border:2px solid rgba(255,255,255,.08);
+  }
+  .deckstack span:nth-child(1){transform:translateY(10px) scale(.96) rotate(-4deg);}
+  .deckstack span:nth-child(2){transform:translateY(5px) scale(.98) rotate(3deg);}
+
+  .card{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform .65s cubic-bezier(.2,.9,.25,1);
+    box-shadow:0 20px 45px rgba(0,0,0,.45);
+  }
+  .card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    backface-visibility:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:26px;
+    text-align:center;
+  }
+  .face.back{
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 10px, transparent 10px 20px),
+      linear-gradient(150deg,#5c1440,#2b0f2f);
+    border:2px solid rgba(242,193,78,.4);
+  }
+  .face.back .heart{
+    font-size:54px;
+    filter:drop-shadow(0 4px 14px rgba(232,74,127,.6));
+  }
+  .face.back .tap{
+    margin-top:14px;
+    font-size:13px;
+    color:#e8c9d8;
+    letter-spacing:.5px;
+  }
+  .face.front{
+    transform:rotateY(180deg);
+    color:#221019;
+    justify-content:space-between;
+    background:linear-gradient(165deg,#fdf7f2,#f6e2ea);
+    border:2px solid rgba(255,255,255,.5);
+  }
+  .cat-badge{
+    align-self:flex-start;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(0,0,0,.15);
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+  }
+  .q-num{
+    align-self:flex-end;
+    font-size:12px;
+    opacity:.65;
+    font-weight:700;
+  }
+  .q-text{
+    font-size:clamp(18px,4.6vw,23px);
+    font-weight:700;
+    line-height:1.55;
+    margin:auto 0;
+  }
+
+  .controls{
+    display:flex;
+    gap:12px;
+    margin-top:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  button.btn{
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:12px 22px;
+    border-radius:14px;
+    border:none;
+    cursor:pointer;
+    color:#2b0f2f;
+    background:linear-gradient(90deg,#f2c14e,#f7d783);
+    box-shadow:0 8px 20px rgba(242,193,78,.25);
+    transition:transform .12s;
+  }
+  button.btn.secondary{
+    background:rgba(255,255,255,.1);
+    color:#fff;
+    box-shadow:none;
+    border:1.5px solid rgba(255,255,255,.25);
+  }
+  button.btn:active{transform:scale(.96);}
+  button.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .progress-wrap{
+    width:var(--card-w);
+    margin-top:18px;
+  }
+  .progress-bar{
+    height:8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#e84a7f,#f2c14e);
+    transition:width .4s ease;
+    width:0%;
+  }
+  .progress-label{
+    text-align:center;
+    font-size:12.5px;
+    color:#e8c9d8;
+    margin-top:6px;
+  }
+
+  .empty-msg{
+    text-align:center;
+    padding:40px 20px;
+    color:#e8c9d8;
+    font-size:15px;
+    line-height:1.8;
+  }
+
+  footer{
+    margin-top:28px;
+    font-size:12px;
+    color:#a98099;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>أسئلة جريئة 💌 للمرتبطين</h1>
+    <p>50 سؤال بالمصري يقرّب بينكم أكتر... جهّزوا نفسكم 😉</p>
+  </header>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="stage" id="stage">
+    <div class="deckstack"><span></span><span></span></div>
+    <div class="card" id="card">
+      <div class="face back">
+        <div class="heart">💌</div>
+        <div class="tap">اضغط على الكارت</div>
+      </div>
+      <div class="face front">
+        <div class="cat-badge" id="catBadge"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-num" id="qNum"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">اضغطوا "خلط الكروت" عشان تبدأوا</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="nextBtn">السؤال التالي 🎴</button>
+    <button class="btn secondary" id="shuffleBtn">خلط الكروت 🔀</button>
+  </div>
+
+  <footer>العبوا براحتكم، اتصارحوا، واستمتعوا بوقتكم 💞</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"إيه أكتر حاجة بتحسّني إنك بتحبني من غير ما تقولها بالكلام؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"لو هتقول سبب واحد بس ليه اخترتني، هيبقى إيه؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"إيه اللحظة اللي حسيت فيها إنك واقع/واقعة في حبي فعلاً؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"إيه أكتر جملة نفسك تسمعها مني دلوقتي؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"إيه أكتر خوف عندك على علاقتنا؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"لو حد سألك «بتحبها/بتحبه ليه؟» هترد بإيه على طول من غير تفكير؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"إيه أكتر حاجة في شكلي بتحبها وما قلتهاليش قبل كده؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"تحس إني بحبك أكتر إمتى؟ في الكلام، في اللمس، ولا في السكوت؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"إيه أكتر يوم من أيامنا نفسك تعيشه تاني؟"},
+  {cat:"حب واعتراف", emoji:"❤️", color:"#e84a7f", q:"لو هغيب بكرة، إيه أكتر حاجة هتوحشك فيا؟"},
+
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه أول حاجة لفتت نظرك فيا وخلتك تبص تاني؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه اللبس اللي بتحبه عليا وبيجننك؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه الحركة الصغيرة اللي بعملها من غير قصد وبتخليك تتلخبط؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه أكتر مكان في جسمي شايفه أجمل حاجة فيا؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"لو تقدر تلمسني دلوقتي، هتلمسني فين الأول؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه اللي بيخليك تحس بالغيرة الحلوة لما حد يبصلي؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"لو نبقى لوحدنا النهارده بالليل، إيه أول حاجة في دماغك؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه أكتر حاجة بتحسسك إني عايزك قصادي؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"لو تيجي توصف جاذبيتي في كلمة واحدة، هتقول إيه؟"},
+  {cat:"جاذبية وإغراء", emoji:"🔥", color:"#e2453a", q:"إيه الصوت أو النظرة بتاعتي اللي بتخليك تدوب؟"},
+
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"إيه فانتازيا أو خيال نفسك نجربه سوا يوم من الأيام؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"لو نسافر لوحدنا 3 أيام بس، تختار نروح فين ونعمل إيه أول ليلة؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"إيه أكتر حاجة جديدة نفسك تجربها معايا وإحنا لسه ما جربناهاش؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"لو هتخطط لسهرة مفاجأة كلها ليا، هتعمل إيه بالظبط؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"إيه أكتر موقف رومانسي أو جريء اتخيلته بينا؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"تحب اللعب يبقى فيه مفاجآت مفاجئة تمامًا ولا تحب تستعد له؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"إيه حاجة نفسك تسمعها مني وإنت مش متأكد إني هقولها؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"لو نعمل «يوم بدون كلام» ونتفاهم بس بالنظرات واللمس، تقدر؟"},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"إيه أكتر سؤال جريء نفسك تسألهولي بس مستحي؟ اسأله دلوقتي."},
+  {cat:"خيال وجرأة", emoji:"💭", color:"#9b4fd1", q:"لو تختار لينا لقب سري بس بينا، هيبقى إيه؟"},
+
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أول مرة حسيت فيها إن العلاقة دي جادة قوي؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أحلى قبلة فاكرها بينا لحد دلوقتي؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أكتر لحظة حسيت فيها إننا قريبين من بعض أوي؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"فيه موقف محرج حصل بينا وضحكنا عليه بعدين؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أكتر هدية أو مفاجأة فرحتك جدًا من عندي؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أول حاجة عرفتها عني وخلتك تتعلق بيا؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أكتر خناقة بينا وإزاي اتصلحنا بعدها؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"فاكر أول مرة قابلتني، كان إحساسك إيه بالظبط؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أكتر حاجة اتغيرت فيا (كويس) من وقت ما بقينا مع بعض؟"},
+  {cat:"ذكريات حميمة", emoji:"💫", color:"#d9822b", q:"إيه أكتر ذكرى بتضحكك وإنت بس بتفتكرها؟"},
+
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"امسك إيدي وقولي 3 حاجات بتحبها فيا من غير ما تفكر."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"بص في عنيا 30 ثانية من غير ما تتكلم أو تضحك."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"قوللي سر صغير ما قلتهولي قبل كده."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"قوللي حاجة عايزني أعملها بس مستحي تطلبها عادي."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"اهمس في ودني بجملة غزل."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"غني جزء من أغنية بتفكرك بينا."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"قوللي إيه اللي بيخليك مبسوط جدًا وإنت جنبي."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"اوصفلي إحساسك دلوقتي بحركة واحدة بس من غير كلام."},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"لو أنا فيلم، تسميني إيه؟ وليه؟"},
+  {cat:"تحديات ولعب", emoji:"🎲", color:"#c2185b", q:"اختموا اللعبة بحضن طويل، وقول «بحبك عشان...» وكمّل الجملة بصوت عالي."},
+];
+
+const categories = [...new Set(QUESTIONS.map(q => q.cat))].map(cat => {
+  const item = QUESTIONS.find(q => q.cat === cat);
+  return {cat, color:item.color, emoji:item.emoji};
+});
+
+const activeCats = new Set(categories.map(c => c.cat));
+
+const legendEl = document.getElementById('legend');
+categories.forEach(c => {
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.innerHTML = `<span class="dot" style="background:${c.color}"></span>${c.emoji} ${c.cat}`;
+  chip.addEventListener('click', () => {
+    if(activeCats.has(c.cat)){
+      if(activeCats.size === 1) return; // keep at least one category
+      activeCats.delete(c.cat);
+      chip.classList.add('off');
+    } else {
+      activeCats.add(c.cat);
+      chip.classList.remove('off');
+    }
+    buildDeck();
+  });
+  legendEl.appendChild(chip);
+});
+
+let deck = [];
+let originalCount = 0;
+let currentIndex = -1;
+let isFlipped = false;
+
+const cardEl = document.getElementById('card');
+const catBadge = document.getElementById('catBadge');
+const qText = document.getElementById('qText');
+const qNum = document.getElementById('qNum');
+const nextBtn = document.getElementById('nextBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const stage = document.getElementById('stage');
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck(){
+  deck = shuffle(QUESTIONS.filter(q => activeCats.has(q.cat)));
+  originalCount = deck.length;
+  currentIndex = -1;
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+  updateProgress();
+  progressLabel.textContent = `${originalCount} سؤال جاهز — دوسوا "السؤال التالي"`;
+  stage.style.display = originalCount ? 'block' : 'none';
+  if(!originalCount){
+    progressLabel.textContent = 'اختاروا فئة واحدة على الأقل من فوق 🙂';
+  }
+}
+
+function updateProgress(){
+  const shown = currentIndex + 1;
+  const pct = originalCount ? (shown / originalCount) * 100 : 0;
+  progressFill.style.width = pct + '%';
+  if(currentIndex >= 0 && currentIndex < originalCount){
+    progressLabel.textContent = `سؤال ${shown} من ${originalCount}`;
+  }
+}
+
+function showCurrent(flip){
+  const item = deck[currentIndex];
+  if(!item) return;
+  catBadge.style.background = item.color + '33';
+  catBadge.style.color = item.color;
+  catBadge.textContent = `${item.emoji} ${item.cat}`;
+  qText.textContent = item.q;
+  qNum.textContent = `#${currentIndex + 1}`;
+  if(flip){
+    cardEl.classList.add('flipped');
+    isFlipped = true;
+  }
+}
+
+function nextCard(){
+  if(originalCount === 0) return;
+  if(isFlipped){
+    cardEl.classList.remove('flipped');
+    isFlipped = false;
+    setTimeout(advance, 320);
+  } else {
+    advance();
+  }
+}
+
+function advance(){
+  currentIndex++;
+  if(currentIndex >= originalCount){
+    currentIndex = originalCount - 1;
+    progressLabel.textContent = 'خلصتوا الأسئلة! دوسوا "خلط الكروت" عشان تبدأوا تاني 🎉';
+    return;
+  }
+  showCurrent(true);
+  updateProgress();
+}
+
+cardEl.addEventListener('click', () => {
+  if(currentIndex === -1){
+    nextCard();
+    return;
+  }
+  if(!isFlipped){
+    cardEl.classList.add('flipped');
+    isFlipped = true;
+  }
+});
+
+nextBtn.addEventListener('click', nextCard);
+shuffleBtn.addEventListener('click', buildDeck);
+
+buildDeck();
+</script>
+</body>
+</html>
